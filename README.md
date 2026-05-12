@@ -7,7 +7,7 @@
 [![Swift](https://img.shields.io/badge/Swift-5.9+-orange.svg)](https://swift.org)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-5.0+-blue.svg)](https://developer.apple.com/swiftui/)
 [![CoreML](https://img.shields.io/badge/CoreML-5.0+-green.svg)](https://developer.apple.com/machine-learning/core-ml/)
-[![Platform](https://img.shields.io/badge/Platform-macOS%2014.0+-lightgrey.svg)](https://developer.apple.com/macos/)
+[![Platform](https://img.shields.io/badge/Platform-iOS%2018.2+-lightgrey.svg)](https://developer.apple.com/ios/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -52,14 +52,14 @@ RedactKit can detect and redact the following types of sensitive information:
 - **Tokenization**: HuggingFace Tokenizers (NeuroBERT-Mini)
 - **Data Persistence**: SwiftData
 - **Animation**: SwiftUI Animations with Matched Geometry Effects
-- **Minimum Target**: macOS 14.0+
+- **Minimum Target**: iOS 18.2+
 
 ## 📦 Installation
 
 ### Prerequisites
 
-- macOS 14.0 or later
-- Xcode 15.0 or later
+- iOS 18.2 or later
+- Xcode 16.2 or later
 - Swift 5.9 or later
 
 ### Building from Source
@@ -92,3 +92,9 @@ RedactKit emphasizes:
 - **Performance**: Optimized ML inference for real-time processing
 - **Security**: Safe handling of sensitive information
 - **Accessibility**: Clean, readable design with clear visual feedback
+
+## Privacy Notes
+
+RedactKit is intended to process pasted text on device. The app does not require accounts, ads, analytics, or tracking. Redacted history is stored locally with SwiftData.
+
+Before submitting to the App Store, bundle any tokenizer assets needed by `swift-transformers` so tokenizer loading does not unexpectedly depend on a network request. If you add analytics, crash reporting, cloud sync, or any server processing later, update the privacy policy and App Store privacy answers accordingly.

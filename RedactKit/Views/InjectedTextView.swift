@@ -83,22 +83,15 @@ struct InjectedTextView: View {
                 VStack {
                     Spacer()
                     GlossyButton(icon: "document.on.document.fill", text: "Copy & Save", font: .title3, width: 300) {
-                        withAnimation(.none) {
-                            vm.startAnalysing = false
-                            vm.finishedAnalysing = false
-                            
-                        }
-                        
-                        withAnimation {
-                            vm.finishedCopied = false
-                            vm.finishedPasting = false
-                            vm.finishedInjecting = false
-                            vm.finishedCopiedInjected = false
-                            vm.showHistory = true
-                        }
+                        let stringData = String(textProcessor.injectedText.characters)
+                        UIPasteboard.general.string = stringData
                         
                         saveNewContent(data: textProcessor.injectedText)
-                        
+
+                        withAnimation {
+                            vm.resetProcessingState()
+                            vm.showHistory = true
+                        }
                     }
                     .transition(.move(edge: .bottom))
                 }

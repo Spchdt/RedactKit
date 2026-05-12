@@ -79,21 +79,42 @@ struct ContentCardView: View {
     let onCopy: () -> Void
     
     var body: some View {
-        Button {
-            UIPasteboard.general.string = content.data
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Color.white
-                    .blur(radius: 20)
-                    .clipShape(RoundedRectangle(cornerRadius: 40))
-                
-                ScrollView {
-                    Text(content.data)
-                }
-                .padding()
+        ZStack(alignment: .topTrailing) {
+            Color.white
+                .blur(radius: 20)
+                .clipShape(RoundedRectangle(cornerRadius: 40))
+
+            ScrollView {
+                Text(content.data)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding()
+            .padding(.top, 36)
+
+            HStack(spacing: 8) {
+                Button {
+                    onCopy()
+                } label: {
+                    Image(systemName: "document.on.document")
+                        .font(.headline)
+                        .foregroundStyle(.cyan)
+                        .padding(10)
+                        .background(.white.opacity(0.85), in: Circle())
+                }
+
+                Button(role: .destructive) {
+                    onDelete()
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.headline)
+                        .foregroundStyle(.red)
+                        .padding(10)
+                        .background(.white.opacity(0.85), in: Circle())
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(12)
         }
-        .buttonStyle(.plain)
         .frame(height: 150)
     }
 }

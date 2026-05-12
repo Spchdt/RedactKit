@@ -102,6 +102,7 @@ class PIIDetectionService: ObservableObject {
     private let labels = ["O", "B-PER", "I-PER", "B-EMAIL", "B-PHONE", "I-PHONE", "B-ADDR", "I-ADDR", "B-SSN", "I-SSN", "B-CC", "B-DATE", "I-DATE"]
     
     @Published var isLoading = false
+    @Published private(set) var loadErrorMessage: String?
     
     init() {
         Task {
@@ -111,8 +112,16 @@ class PIIDetectionService: ObservableObject {
     }
     
     private func loadModel() async {
-        guard let url = Bundle.main.url(forResource: "PIIDetectionModel", withExtension: "mlmodelc") else { return }
-        model = try? MLModel(contentsOf: url)
+        guard let url = Bundle.main.url(forResource: "PIIDetectionModel", withExtension: "mlmodelc") else {
+            loadErrorMessage = "The PII detection model could not be found."
+            return
+        }
+
+        do {
+            model = try MLModel(contentsOf: url)
+        } catch {
+            loadErrorMessage = "The PII detection model could not be loaded."
+        }
     }
     
     private func loadTokenizer() async {
@@ -121,6 +130,7 @@ class PIIDetectionService: ObservableObject {
             
         } catch {
             tokenizer = nil
+            loadErrorMessage = "The tokenizer could not be loaded. Regex detection is still available."
         }
     }
 
@@ -216,9 +226,12 @@ class PIIDetectionService: ObservableObject {
         }
     
     func detectPII(in text: String) async -> [PIIEntity] {
-        guard let model = model else { return [] }
-        
         let regexResults = detectPIIWithRegex(in: text)
+        let regexEntities = regexResults.compactMap { parseRegexResult($0, in: text) }
+
+        guard let model = model else {
+            return removeDuplicatesAndOverlaps(regexEntities)
+        }
         
         isLoading = true
         defer { isLoading = false }
@@ -226,7 +239,7 @@ class PIIDetectionService: ObservableObject {
         let (tokenIds, attentionMask, tokenOffsets) = tokenizeTextWithOffsets(text)
         
         guard !tokenIds.isEmpty else { 
-            return []
+            return removeDuplicatesAndOverlaps(regexEntities)
         }
         
         let maxLength = 128
@@ -250,7 +263,7 @@ class PIIDetectionService: ObservableObject {
             
             let prediction = try await model.prediction(from: input)
             guard let predictions = prediction.featureValue(for: "predictions")?.multiArrayValue else { 
-                return []
+                return removeDuplicatesAndOverlaps(regexEntities)
             }
             let predictionsArray = convertToSwiftArray(predictions)
             
@@ -285,7 +298,7 @@ class PIIDetectionService: ObservableObject {
             return hybridEntities
             
         } catch {
-            return []
+            return removeDuplicatesAndOverlaps(regexEntities)
         }
     }
 

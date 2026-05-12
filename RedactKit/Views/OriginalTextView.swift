@@ -9,7 +9,7 @@ import SwiftUI
 
 struct OriginalTextView: View {
     @EnvironmentObject var vm: ViewModel
-    @State private var redactText: Bool = false
+    @State private var didStartReplacement: Bool = false
     @EnvironmentObject var textProcessor : TextProcessor
     
     var body: some View {
@@ -35,12 +35,26 @@ struct OriginalTextView: View {
         .frame(maxHeight: vm.finishedAnalysing ? 200 : .infinity)
         .padding(vm.finishedAnalysing ? 20 : 0)
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                textProcessor.changeAttributedText {
-                    withAnimation {
-                        vm.finishedAnalysing = true
-                    }
-                }
+            startReplacementWhenReady()
+        }
+        .onChange(of: vm.isDetectingPII) { _, _ in
+            startReplacementWhenReady()
+        }
+    }
+
+    private func startReplacementWhenReady() {
+        guard vm.startAnalysing,
+              !vm.isDetectingPII,
+              !vm.finishedAnalysing,
+              !didStartReplacement,
+              !textProcessor.currentReplacements.isEmpty else {
+            return
+        }
+
+        didStartReplacement = true
+        textProcessor.changeAttributedText {
+            withAnimation {
+                vm.finishedAnalysing = true
             }
         }
     }
